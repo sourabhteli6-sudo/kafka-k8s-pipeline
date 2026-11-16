@@ -9,6 +9,8 @@ This disposable demo pins **Strimzi 0.46.0**, **Kafka 4.0.0** and KRaft metadata
 
 Containers build and run on Java 21; Maven compiles against the Java 17 API/bytecode target. Kafka clients also use 4.0.0. Local Maven builds require JDK 17+ and Maven 3.9+. CI uses Java 21 and Kubernetes 1.32.2.
 
+CI pins [Kind 0.27.0 and its Kubernetes 1.32.2 node image](https://github.com/kubernetes-sigs/kind/releases/tag/v0.27.0) together, including the image digest. Kind 0.26 cannot load application images into these containerd 2.x nodes.
+
 ## Fresh Minikube setup
 
 Prerequisites: Docker, Minikube, kubectl and Helm 3. Python 3 is needed for the automated delivery check. Commands below use Bash; run them from the repository root (on Windows use Git Bash or WSL with access to Docker).

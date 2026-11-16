@@ -50,7 +50,9 @@ jobs:
           version: v3.17.3
       - uses: helm/kind-action@v1.12.0
         with:
-          node_image: kindest/node:v1.32.2
+          version: v0.27.0
+          kubectl_version: v1.32.2
+          node_image: kindest/node:v1.32.2@sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f
           cluster_name: pipeline-ci
       - name: Build application images with unit tests
         run: |
@@ -69,9 +71,9 @@ jobs:
       - name: Diagnostics
         if: failure()
         run: |
-          kubectl get pods -A -o wide
-          kubectl get kafka,kafkanodepool,kafkatopic -n kafka -o yaml
-          kubectl get events -n kafka --sort-by=.lastTimestamp
+          kubectl get pods -A -o wide || true
+          kubectl get kafka,kafkanodepool,kafkatopic -n kafka -o yaml || true
+          kubectl get events -n kafka --sort-by=.lastTimestamp || true
           kubectl logs -n kafka deployment/strimzi-cluster-operator --tail=200 || true
           kubectl logs -n kafka deployment/event-pipeline-producer --tail=200 || true
           kubectl logs -n kafka deployment/event-pipeline-consumer --tail=200 || true
