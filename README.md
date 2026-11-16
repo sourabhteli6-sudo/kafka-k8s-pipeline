@@ -96,6 +96,8 @@ helm template event-pipeline helm/event-pipeline
 
 Unit tests cover event identity/serialization, configuration, offsets, processing failure and shutdown wakeups. The Testcontainers suite publishes a unique event on a unique topic/group, forces a failure before commit, verifies replay, commits and verifies restart, and checks bounded failure with an unavailable broker. No durable-side-effect deduplication is claimed.
 
+Integration tests pin [Testcontainers 1.21.4](https://github.com/testcontainers/testcontainers-java/releases/tag/1.21.4) for compatibility with recent Docker Engine API requirements. Earlier versions such as 1.20.6 can report `Could not find a valid Docker environment` because they request API 1.32, which newer engines reject. CI prints `docker version` before the tests to make this mismatch visible.
+
 For the full smoke test, create a **fresh disposable** cluster, build/load the two default images, then run `bash scripts/smoke.sh`. It installs the pinned Strimzi resources, verifies three partitions and delivery for two isolated Helm releases, sends SIGTERM through pod deletion, checks shutdown logs and verifies delivery after pod replacement. CI provisions a disposable Kind cluster for this. It gates image publishing, but does not deploy to a persistent external environment.
 
 Local verification status for this change is recorded in [docs/implementation-status.md](docs/implementation-status.md). A configured CI workflow is not evidence that its cluster tests have passed; check the actual run before claiming a verified deployment.

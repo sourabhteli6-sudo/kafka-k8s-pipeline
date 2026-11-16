@@ -25,6 +25,8 @@ jobs:
           cache: maven
       - run: mvn --batch-mode -f producer/pom.xml clean install
       - run: mvn --batch-mode -f consumer/pom.xml clean install
+      - name: Show Docker client and server versions
+        run: docker version
       - name: Disposable broker delivery, replay and failure tests
         run: mvn --batch-mode -f tests/integration/pom.xml verify
       - uses: azure/setup-helm@v4.3.0
