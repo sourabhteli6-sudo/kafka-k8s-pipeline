@@ -15,3 +15,4 @@ Thumbs.db
 
 # Maven
 dependency-reduced-pom.xml
+.tools/

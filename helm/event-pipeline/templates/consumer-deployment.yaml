@@ -5,33 +5,36 @@ metadata:
   labels:
     app: event-pipeline
     component: consumer
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
 spec:
   replicas: {{ .Values.consumer.replicas }}
   selector:
     matchLabels:
       app: event-pipeline
       component: consumer
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
   template:
     metadata:
       labels:
         app: event-pipeline
         component: consumer
+        app.kubernetes.io/instance: {{ .Release.Name | quote }}
     spec:
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: consumer
-          image: {{ .Values.consumer.image }}
-          imagePullPolicy: Never
+          image: {{ .Values.consumer.image | quote }}
+          imagePullPolicy: {{ .Values.consumer.imagePullPolicy }}
           env:
             - name: KAFKA_BOOTSTRAP_SERVERS
-              value: {{ .Values.kafka.bootstrapServers }}
+              value: {{ .Values.kafka.bootstrapServers | quote }}
             - name: KAFKA_TOPIC
-              value: {{ .Values.kafka.topic }}
+              value: {{ .Values.kafka.topic | quote }}
             - name: KAFKA_GROUP_ID
-              value: {{ .Values.kafka.consumerGroupId }}
+              value: {{ .Values.kafka.consumerGroupId | default (printf "%s-consumer" .Release.Name) | quote }}
           resources:
-            requests:
-              memory: "128Mi"
-              cpu: "100m"
-            limits:
-              memory: "256Mi"
-              cpu: "250m"
+            {{- toYaml .Values.consumer.resources | nindent 12 }}

@@ -1,12 +1,33 @@
+imagePullSecrets: []
+terminationGracePeriodSeconds: 30
+
 producer:
-  image: ghcr.io/cloudforged11/kafka-k8s-pipeline/producer:latest
+  image: sample-producer:v1
+  imagePullPolicy: Never
   replicas: 1
+  intervalMs: 2000
+  resources:
+    requests:
+      memory: 128Mi
+      cpu: 100m
+    limits:
+      memory: 256Mi
+      cpu: 250m
 
 consumer:
-  image: ghcr.io/cloudforged11/kafka-k8s-pipeline/consumer:latest
+  image: sample-consumer:v1
+  imagePullPolicy: Never
   replicas: 1
+  resources:
+    requests:
+      memory: 128Mi
+      cpu: 100m
+    limits:
+      memory: 256Mi
+      cpu: 250m
 
 kafka:
   bootstrapServers: my-cluster-kafka-bootstrap.kafka:9092
   topic: sample-events
-  consumerGroupId: sample-consumer-group
+  # Empty means <Helm release>-consumer. Set an explicit ID to share work across releases.
+  consumerGroupId: ""
