@@ -2,7 +2,8 @@
 set -euo pipefail
 # Run only against a disposable cluster. Images must already be loaded into its nodes.
 kubectl create namespace kafka --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -n kafka -f 'https://strimzi.io/install/0.46.0?namespace=kafka'
+helm upgrade --install strimzi-cluster-operator strimzi-kafka-operator \
+  --repo https://strimzi.io/charts/ --version 0.46.0 -n kafka --wait --timeout=300s
 kubectl wait -n kafka deployment/strimzi-cluster-operator --for=condition=Available --timeout=300s
 kubectl wait crd/kafkas.kafka.strimzi.io crd/kafkanodepools.kafka.strimzi.io crd/kafkatopics.kafka.strimzi.io --for=condition=Established --timeout=60s
 kubectl apply -f k8s/kafka-node-pool.yaml -f k8s/kafka-cluster.yaml

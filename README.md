@@ -18,7 +18,8 @@ Prerequisites: Docker, Minikube, kubectl and Helm 3. Python 3 is needed for the 
 ```bash
 minikube start -p kafka-pipeline --kubernetes-version=v1.32.2 --cpus=4 --memory=6144
 kubectl create namespace kafka
-kubectl apply -n kafka -f 'https://strimzi.io/install/0.46.0?namespace=kafka'
+helm upgrade --install strimzi-cluster-operator strimzi-kafka-operator \
+  --repo https://strimzi.io/charts/ --version 0.46.0 -n kafka --wait --timeout=300s
 kubectl wait deployment/strimzi-cluster-operator -n kafka --for=condition=Available --timeout=300s
 kubectl wait crd/kafkas.kafka.strimzi.io crd/kafkanodepools.kafka.strimzi.io crd/kafkatopics.kafka.strimzi.io --for=condition=Established --timeout=60s
 kubectl apply -f k8s/kafka-node-pool.yaml -f k8s/kafka-cluster.yaml
